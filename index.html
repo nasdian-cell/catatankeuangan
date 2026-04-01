@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>BUDGETING BUKBEL NAS DAN DIAN</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      box-sizing: border-box;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border: 1px solid #111827;
+    }
+  </style>
+</head>
+
+<body style="margin:0; font-family: sans-serif; background:#0f172a;">
+
+<div style="max-width:400px; margin:auto; padding:20px;">
+
+<h2 style="color:white;">💰 Budgeting Nas & Dian</h2>
+<p style="color:#94a3b8; margin-top:-10px;">Input cepat harian</p>
+
+<div style="background:white; padding:20px; border-radius:15px; margin-top:20px; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+
+<input id="date" type="date">
+
+<input id="detail" placeholder="Detail (contoh: kopi)">
+
+<select id="category">
+  <option value="">-- Pilih Kategori --</option>
+  <option>DAILY FUND</option>
+  <option>PERSONAL & HOME CARE</option>
+  <option>KEBUTUHAN POKOK</option>
+  <option>INTERNET</option>
+  <option>BENSIN</option>
+  <option>LISTRIK</option>
+  <option>UNCATEGORIZED</option>
+  <option>NANAS</option>
+  <option>EKSTERNAL</option>
+</select>
+
+<input id="cost" type="text" placeholder="Nominal">
+
+<select id="payment">
+  <option>Cash</option>
+  <option>BNI</option>
+  <option>BCA</option>
+  <option>BANK KALSEL</option>
+  <option>SEABANK</option>
+</select>
+
+<button onclick="kirimData()"
+style="width:100%; padding:14px; background:#111827; color:white; border:none; border-radius:10px; font-weight:bold; font-size:14px; transition:0.2s;"
+onmousedown="this.style.transform='scale(0.97)'"
+onmouseup="this.style.transform='scale(1)'">
+Simpan
+</button>
+
+</div>
+</div>
+
+<script>
+
+// AUTO TANGGAL
+window.onload = function() {
+  document.getElementById("date").valueAsDate = new Date();
+}
+
+// FORMAT RUPIAH
+document.getElementById("cost").addEventListener("input", function(e) {
+  let value = e.target.value.replace(/\D/g, "");
+  e.target.value = new Intl.NumberFormat("id-ID").format(value);
+});
+
+// KIRIM DATA
+function kirimData() {
+  const date = document.getElementById("date").value;
+  const detail = document.getElementById("detail").value;
+  const category = document.getElementById("category").value;
+  const cost = document.getElementById("cost").value.replace(/\./g, "");
+
+  if (!date || !detail || !cost || !category) {
+    alert("Lengkapi semua data dulu!");
+    return;
+  }
+
+  const btn = document.querySelector("button");
+  btn.innerText = "Menyimpan...";
+  btn.disabled = true;
+
+  fetch("https://script.google.com/macros/s/AKfycbzuD8WeIY2zH8BO8Eb_kV1GJIu4tuYMrqZfEwQwyAi97N6ToKKUfht6QnsU8rGxYY2R/exec", {
+    method: "POST",
+    body: JSON.stringify({
+      date,
+      detail,
+      category,
+      cost,
+      payment: document.getElementById("payment").value
+    })
+  })
+  .then(() => {
+    alert("Tersimpan!");
+
+    document.getElementById("detail").value = "";
+    document.getElementById("category").value = "";
+    document.getElementById("cost").value = "";
+    document.getElementById("date").valueAsDate = new Date();
+
+    btn.innerText = "Simpan";
+    btn.disabled = false;
+  })
+  .catch(() => {
+    alert("Gagal kirim!");
+    btn.innerText = "Simpan";
+    btn.disabled = false;
+  });
+}
+
+</script>
+
+</body>
+</html>
